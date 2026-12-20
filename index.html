@@ -301,7 +301,7 @@ footer a:hover{color:#fff}
   <form id="f" class="rv" novalidate>
   <label>Full Name<input name="name" required autocomplete="name" minlength="2"></label>
   <label>Business Name<input name="business" autocomplete="organization"></label>
-  <label>Phone Number<input name="phone" type="tel" required autocomplete="tel" pattern="^(\+?254|0)[17]\d{8}$" placeholder="0712 345 678"></label>
+  <label>Phone Number<input name="phone" type="tel" required autocomplete="tel" placeholder="0712 345 678"></label>
   <label>Email Address<input name="email" type="email" required autocomplete="email"></label>
   <label class="full">Service Required<select name="service" id="svc" required><option value="">Select a service</option><option>Website Development</option><option>Website Redesign &amp; Rebuilding</option><option>AI &amp; Business Automation</option><option>Custom Digital Solutions</option></select></label>
   <label class="full">Project Description<textarea name="message" required minlength="10"></textarea></label>
@@ -340,7 +340,8 @@ $$('[data-svc]').forEach(function(a){a.addEventListener('click',function(){$('#s
 var f=$('#f'),msg=$('#msg');
 f.addEventListener('submit',function(e){
  e.preventDefault();msg.style.color='#ff9d9d';
- if(!f.checkValidity()){var bad=f.querySelector(':invalid');bad.classList.add('err');bad.focus();msg.textContent='Please complete the highlighted field correctly.';return}
+ var ph=f.elements.phone;if(ph){var d=ph.value.replace(/[\s\-()]/g,'');ph.setCustomValidity(/^(\+?254|0)\d{9}$/.test(d)?'':'Enter a valid Kenyan phone number')}
+ if(!f.checkValidity()){var bad=f.querySelector(':invalid');bad.classList.add('err');bad.focus();msg.textContent=bad.name==='phone'?'Please enter a valid phone number, e.g. 0712 345 678.':'Please complete the highlighted field correctly.';return}
  $$('.err').forEach(function(x){x.classList.remove('err')});
  var g=function(n){var el=f.elements[n]||document.getElementById(n);return el&&el.value?el.value.trim():''};
  var rows=[['Full Name',g('name')||g('fullname')],['Business Name',g('business')||g('company')],['Phone',g('phone')],['Email',g('email')],['Service Required',g('service')||g('svc')],['Project Details',g('message')||g('details')||g('description')]];
