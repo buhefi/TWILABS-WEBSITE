@@ -137,6 +137,7 @@ input,select,textarea{font:inherit;padding:.8rem 1rem;border-radius:10px;border:
 select option{color:#000}
 textarea{min-height:120px;resize:vertical}
 input:invalid:not(:placeholder-shown),.err{border-color:#ff6b6b}
+.hint{grid-column:1/-1;font-size:.85rem;color:#aab3de;margin-top:-.2rem}
 #msg{grid-column:1/-1;font-weight:600;min-height:1.4rem}
 .hp{position:absolute;left:-9999px}
 
@@ -297,8 +298,7 @@ footer a:hover{color:#fff}
   </ul>
   <a class="btn btn-g" href="https://wa.me/254716773258" target="_blank" rel="noopener">Chat on WhatsApp</a>
  </div>
- <!-- SET data-endpoint to your form service URL (e.g. https://formspree.io/f/xxxx or https://api.web3forms.com/submit with access_key field) -->
- <form id="f" class="rv" novalidate data-endpoint="">
+  <form id="f" class="rv" novalidate>
   <label>Full Name<input name="name" required autocomplete="name" minlength="2"></label>
   <label>Business Name<input name="business" autocomplete="organization"></label>
   <label>Phone Number<input name="phone" type="tel" required autocomplete="tel" pattern="^(\+?254|0)[17]\d{8}$" placeholder="0712 345 678"></label>
@@ -307,6 +307,7 @@ footer a:hover{color:#fff}
   <label class="full">Project Description<textarea name="message" required minlength="10"></textarea></label>
   <input class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button class="btn btn-o full" style="grid-column:1/-1" type="submit">Send Project Inquiry</button>
+  <p class="hint">Your inquiry opens directly in WhatsApp, pre-filled and ready to send.</p>
   <p id="msg" role="status"></p>
  </form>
 </div>
@@ -341,13 +342,13 @@ f.addEventListener('submit',function(e){
  e.preventDefault();msg.style.color='#ff9d9d';
  if(!f.checkValidity()){var bad=f.querySelector(':invalid');bad.classList.add('err');bad.focus();msg.textContent='Please complete the highlighted field correctly.';return}
  $$('.err').forEach(function(x){x.classList.remove('err')});
- var ep=f.dataset.endpoint;
- if(!ep){msg.textContent='The inquiry form is not connected yet, so nothing was sent. Please use WhatsApp or call 0716 773 258.';return}
- var btn=f.querySelector('button');btn.disabled=true;msg.style.color='#cfd6f5';msg.textContent='Sending...';
- fetch(ep,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
- .then(function(r){if(!r.ok)throw 0;msg.style.color='#7dffb0';msg.textContent='Thank you. Your inquiry has been sent and we will contact you shortly.';f.reset()})
- .catch(function(){msg.style.color='#ff9d9d';msg.textContent='Sending failed. Please try again or chat with us on WhatsApp.'})
- .then(function(){btn.disabled=false});
+ var g=function(n){var el=f.elements[n]||document.getElementById(n);return el&&el.value?el.value.trim():''};
+ var rows=[['Full Name',g('name')||g('fullname')],['Business Name',g('business')||g('company')],['Phone',g('phone')],['Email',g('email')],['Service Required',g('service')||g('svc')],['Project Details',g('message')||g('details')||g('description')]];
+ var text='Hello TWILABS, I would like to start a project.\n\n'+rows.filter(function(r){return r[1]}).map(function(r){return '*'+r[0]+':* '+r[1]}).join('\n');
+ var url='https://wa.me/254716773258?text='+encodeURIComponent(text);
+ var w=window.open(url,'_blank');
+ if(w){w.opener=null;msg.style.color='#7dffb0';msg.textContent='Opening WhatsApp... press send there to deliver your inquiry.'}
+ else{msg.style.color='#cfd6f5';msg.textContent='Opening WhatsApp...';location.href=url}
 });
 f.addEventListener('input',function(e){e.target.classList.remove('err')});
 })();
