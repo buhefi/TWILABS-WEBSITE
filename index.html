@@ -338,16 +338,20 @@ addEventListener('scroll',function(){var y=scrollY+120,c=0;secs.forEach(function
 $$('[data-svc]').forEach(function(a){a.addEventListener('click',function(){$('#svc').value=a.dataset.svc})});
 var f=$('#f'),msg=$('#msg');
 f.addEventListener('submit',function(e){
- e.preventDefault();msg.style.color='#ff9d9d';
- if(!f.checkValidity()){var bad=f.querySelector(':invalid');bad.classList.add('err');bad.focus();msg.textContent='Please complete the highlighted field correctly.';return}
- $$('.err').forEach(function(x){x.classList.remove('err')});
- var ep=f.dataset.endpoint;
- if(!ep){msg.textContent='The inquiry form is not connected yet, so nothing was sent. Please use WhatsApp or call 0716 773 258.';return}
- var btn=f.querySelector('button');btn.disabled=true;msg.style.color='#cfd6f5';msg.textContent='Sending...';
- fetch(ep,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
- .then(function(r){if(!r.ok)throw 0;msg.style.color='#7dffb0';msg.textContent='Thank you. Your inquiry has been sent and we will contact you shortly.';f.reset()})
- .catch(function(){msg.style.color='#ff9d9d';msg.textContent='Sending failed. Please try again or chat with us on WhatsApp.'})
- .then(function(){btn.disabled=false});
+  e.preventDefault();msg.style.color='#ff9d9d';
+  if(!f.checkValidity()){var bad=f.querySelector(':invalid');bad.classList.add('err');bad.focus();msg.textContent='Please complete the highlighted field correctly.';return}
+  $$('.err').forEach(function(x){x.classList.remove('err')});
+  var d=new FormData(f);
+  var text='Hello TwiLabs! New Project Inquiry:\n\n'+
+    'Name: '+(d.get('name')||'').trim()+'\n'+
+    'Business: '+((d.get('business')||'').trim()||'N/A')+'\n'+
+    'Phone: '+(d.get('phone')||'').trim()+'\n'+
+    'Email: '+(d.get('email')||'').trim()+'\n'+
+    'Service: '+(d.get('service')||'')+'\n'+
+    'Project Details: '+(d.get('message')||'').trim();
+  window.open('https://wa.me/254716773258?text='+encodeURIComponent(text),'_blank');
+  msg.style.color='#7dffb0';
+  msg.textContent='Opening WhatsApp with your project details...';
 });
 f.addEventListener('input',function(e){e.target.classList.remove('err')});
 })();
